@@ -2097,3 +2097,230 @@ tbody tr:last-child td {
   font: 500 12px var(--mono);
   fill: var(--ink-3);
 }
+
+/* ------------------------------------------------------------------ 调音器 */
+
+.tuner {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 26px;
+  box-shadow: var(--shadow-sm);
+  max-width: 680px;
+}
+
+.tu-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tu-status {
+  font-size: 0.86rem;
+  color: var(--ink-3);
+}
+
+.tu-gauge {
+  position: relative;
+  height: 92px;
+  margin: 26px 0 6px;
+}
+
+.tu-arc {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 300px;
+  height: 150px;
+  margin-left: -150px;
+  border: 2px solid var(--line-2);
+  border-bottom: none;
+  border-radius: 300px 300px 0 0;
+  opacity: 0.7;
+}
+
+.tu-ticks {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 300px;
+  height: 150px;
+  margin-left: -150px;
+}
+
+/* 沿半圆摆放刻度：外层旋到角度，内层再转回来让文字保持水平 */
+.tu-ticks span {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1px;
+  height: 138px;
+  transform-origin: bottom center;
+  transform: rotate(calc(var(--p) * 0.84deg));
+  font-size: 0.68rem;
+  color: var(--ink-3);
+  font-family: var(--mono);
+}
+
+.tu-ticks span::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 9px;
+  background: var(--line-2);
+  transform: translateX(-1px);
+}
+
+.tu-ticks span b {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%) rotate(calc(var(--p) * -0.84deg));
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.tu-ticks span:nth-child(3)::before {
+  background: var(--accent);
+  height: 14px;
+}
+
+.tu-ticks span:nth-child(3) {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.tu-needle {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 3px;
+  height: 118px;
+  margin-left: -1.5px;
+  background: var(--accent);
+  border-radius: 2px;
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(0deg);
+  transition: transform 0.12s ease-out;
+}
+
+.tu-needle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tu-readout {
+  text-align: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tu-current {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 14px;
+}
+
+#tu-note {
+  font-family: var(--mono);
+  font-size: 2.8rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.tu-cents {
+  font-size: 0.9rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tu-cents.ok {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.tu-hint {
+  margin-top: 8px;
+  font-size: 0.86rem;
+  color: var(--ink-3);
+}
+
+.tu-hint.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.tu-strings {
+  display: grid;
+  gap: 7px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tu-string {
+  display: grid;
+  grid-template-columns: 30px 84px 1fr 22px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tu-string.hit {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tu-no {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.tu-note {
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tu-note i {
+  font-style: normal;
+  font-size: 0.7rem;
+  color: var(--ink-3);
+  margin-left: 2px;
+}
+
+.tu-freq {
+  font-size: 0.82rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tu-mark {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--line-2);
+}
+
+.tu-string.hit .tu-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+}

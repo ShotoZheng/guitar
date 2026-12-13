@@ -15,6 +15,7 @@ const NAV = [
   { href: 'theory.html', label: '乐理速查' },
   { href: 'metronome.html', label: '节拍器' },
   { href: 'drummachine.html', label: '鼓机' },
+  { href: 'tuner.html', label: '调音器' },
 ];
 
 /**

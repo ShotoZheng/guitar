@@ -690,6 +690,92 @@ export function metronomePage() {
   };
 }
 
+/* ------------------------------------------------------------------ 调音器页 */
+
+// 标准调弦 EADGBE（6 弦 → 1 弦）
+const STRINGS = [
+  { no: 6, note: 'E', sub: '2', freq: 82.41, label: '低音 E' },
+  { no: 5, note: 'A', sub: '2', freq: 110.0, label: 'A' },
+  { no: 4, note: 'D', sub: '3', freq: 146.83, label: 'D' },
+  { no: 3, note: 'G', sub: '3', freq: 196.0, label: 'G' },
+  { no: 2, note: 'B', sub: '3', freq: 246.94, label: 'B' },
+  { no: 1, note: 'E', sub: '4', freq: 329.63, label: '高音 E' },
+];
+
+export function tunerPage() {
+  const strings = STRINGS.map(
+    (s) => `<li class="tu-string" data-no="${s.no}" data-freq="${s.freq}">
+      <span class="tu-no">${s.no}</span>
+      <span class="tu-note">${s.note}<i>${s.sub}</i></span>
+      <span class="tu-freq">${s.freq.toFixed(2)} Hz</span>
+      <span class="tu-mark" aria-hidden="true"></span>
+    </li>`,
+  ).join('');
+
+  const body = `
+<section class="shell section">
+  <nav class="crumbs"><a href="index.html">首页</a> / 调音器</nav>
+  <h1 class="page-title">木吉他调音器</h1>
+  <p class="section-sub">标准调弦 E A D G B E（6 弦→1 弦）。打开麦克风后拨弦，表盘会指出偏高还是偏低。</p>
+
+  <div class="tuner" id="tuner">
+    <div class="tu-actions">
+      <button class="btn btn-primary" id="tu-toggle" type="button">打开麦克风</button>
+      <span class="tu-status" id="tu-status">未开始</span>
+    </div>
+
+    <div class="tu-gauge" aria-hidden="true">
+      <div class="tu-arc"></div>
+      <div class="tu-ticks">
+        <span style="--p:-50"><b>-50</b></span>
+        <span style="--p:-25"><b>-25</b></span>
+        <span style="--p:0"><b>0</b></span>
+        <span style="--p:25"><b>+25</b></span>
+        <span style="--p:50"><b>+50</b></span>
+      </div>
+      <div class="tu-needle" id="tu-needle"></div>
+    </div>
+
+    <div class="tu-readout">
+      <div class="tu-current">
+        <output id="tu-note">--</output>
+        <span class="tu-cents" id="tu-cents">0 音分</span>
+      </div>
+      <div class="tu-hint" id="tu-hint">拨一根弦试试</div>
+    </div>
+
+    <ul class="tu-strings">${strings}</ul>
+
+    <p class="met-hint">单位「音分」是百分之一半音：±5 以内就算调准。手机请关掉降噪或换外放环境，拾音更准。</p>
+  </div>
+</section>
+
+<section class="shell section">
+  <h2 class="section-title">调弦顺序</h2>
+  <div class="two-col">
+    <aside class="callout callout-tip">
+      <div class="callout-head"><span class="callout-icon" aria-hidden="true">🎸</span>一根一根来</div>
+      <div class="callout-body">从 6 弦低音 E 开始，由低到高依次调到 1 弦高音 E。每次只调一根，调完拨一下让它稳定再换下一根。</div>
+    </aside>
+    <aside class="callout callout-tip">
+      <div class="callout-head"><span class="callout-icon" aria-hidden="true">🔄</span>从低往高调</div>
+      <div class="callout-body">弦偏紧时先松到比目标低，再往上调到准，音更稳、不容易断。调完再整体过一遍。</div>
+    </aside>
+  </div>
+</section>`;
+
+  return {
+    path: 'tuner.html',
+    html: page({
+      title: '调音器',
+      active: 'tuner.html',
+      body,
+      scripts: ['tuner.js'],
+      description: '木吉他在线调音器：麦克风拾音，实时显示音名与音分偏差，支持标准 EADGBE 调弦。',
+    }),
+  };
+}
+
 /* ------------------------------------------------------------------ 鼓机页 */
 
 export function drumMachinePage() {
@@ -790,6 +876,7 @@ export function allPages() {
     theoryPage(),
     metronomePage(),
     drumMachinePage(),
+    tunerPage(),
     notFoundPage(),
   ];
 }
