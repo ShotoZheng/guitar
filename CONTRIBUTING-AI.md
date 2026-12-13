@@ -61,6 +61,14 @@
 - 视频：腾讯视频官方页 `v.qq.com/x/page/<vid>.html`
 - 音频是微信 mpvoice，脱离微信无法播放 → 只保留「在微信原文中收听」的跳转，不托管
 
+## 交互页（节拍器 / 鼓机）
+
+- 都是纯前端 JS，放在 `public/*.js`，由 `pages.js` 里 `scripts: ['xxx.js']` 挂载
+- 音频统一用 **Web Audio + 预调度（lookahead）**：`setInterval` 每 25ms 轮询，提前 100ms 排程，避免抖动
+- 鼓机 `public/drummachine.js`：16 步 × 3 轨，`PATTERNS` 里用 16 位字符串定义节奏型；音色全是合成（正弦下扫=底鼓、噪声+三角=军鼓、高通噪声=踩镲）
+- 新增音色就在 `VOICES` 加一项 + 写对应的合成函数 + 加进 `PLAY`
+- 验证方法：headless 里真实 AudioContext 在虚拟时间下几乎不推进，测调度逻辑要给 `window.AudioContext` 打桩成可推进的假时钟
+
 ## 样式约定
 
 - 所有颜色用 CSS 变量（`--ink`、`--diagram-ink`、`--accent` 等），不要写死色值

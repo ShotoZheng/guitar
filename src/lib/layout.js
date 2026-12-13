@@ -4,7 +4,7 @@ export const SITE = {
   title: '吉他入门笔记',
   tagline: '十六节课，从持琴姿势到和弦伴奏',
   description:
-    '一份从零开始的古典/民谣吉他入门学习笔记：持琴姿势、右手靠弦与勾弦、简谱与基本乐理、三段音阶与 C 大调 Mi 指型、九个常用和弦指法图，以及节奏记号速查和内置节拍器。',
+    '一份从零开始的古典/民谣吉他入门学习笔记：持琴姿势、右手靠弦与勾弦、简谱与基本乐理、三段音阶与 C 大调 Mi 指型、九个常用和弦指法图，以及节奏记号速查、内置节拍器和 16 步鼓机。',
 };
 
 const NAV = [
@@ -14,6 +14,7 @@ const NAV = [
   { href: 'scales.html', label: '音阶' },
   { href: 'theory.html', label: '乐理速查' },
   { href: 'metronome.html', label: '节拍器' },
+  { href: 'drummachine.html', label: '鼓机' },
 ];
 
 /**

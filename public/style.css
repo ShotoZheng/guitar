@@ -1816,3 +1816,156 @@ tbody tr:last-child td {
   font: 700 20px var(--mono);
   fill: var(--diagram-ink);
 }
+
+/* ------------------------------------------------------------------ 鼓机 */
+
+.drummachine {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  max-width: 820px;
+}
+
+.dm-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dm-play {
+  min-width: 100px;
+  justify-content: center;
+}
+
+.dm-head .met-field {
+  gap: 9px;
+}
+
+.dm-bpm-slider,
+.dm-vol-slider {
+  width: 130px;
+  accent-color: var(--accent);
+}
+
+.dm-vol-slider {
+  width: 90px;
+}
+
+#dm-bpm-out {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.4em;
+  text-align: right;
+}
+
+.dm-step-indicator {
+  margin-left: auto;
+  font-size: 0.84rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.dm-step-indicator output {
+  font-family: var(--mono);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.dm-grid-wrap {
+  overflow-x: auto;
+  padding: 18px 0 6px;
+}
+
+.dm-grid {
+  display: grid;
+  gap: 6px;
+  min-width: 620px;
+}
+
+.dm-row {
+  display: grid;
+  grid-template-columns: 74px repeat(16, minmax(0, 1fr));
+  gap: 5px;
+  align-items: center;
+}
+
+.dm-name {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+  line-height: 1.25;
+}
+
+.dm-name em {
+  font-style: normal;
+  font-size: 0.68rem;
+  color: var(--ink-3);
+}
+
+.dm-row-head {
+  padding-bottom: 2px;
+}
+
+.dm-tick {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-3);
+}
+
+.dm-tick.strong {
+  color: var(--ink-2);
+  font-weight: 700;
+}
+
+.dm-cell {
+  height: 38px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: background-color 0.09s ease, border-color 0.09s ease,
+    transform 0.09s ease;
+}
+
+.dm-cell.beat {
+  border-color: var(--line);
+  background: var(--bg-alt);
+}
+
+.dm-cell:hover {
+  border-color: var(--accent);
+}
+
+.dm-cell.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.dm-cell.playing {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.dm-cell.on.playing {
+  box-shadow: 0 0 0 2px var(--line-2);
+  filter: brightness(1.25);
+}
+
+.dm-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}

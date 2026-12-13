@@ -651,6 +651,80 @@ export function metronomePage() {
   };
 }
 
+/* ------------------------------------------------------------------ 鼓机页 */
+
+export function drumMachinePage() {
+  const body = `
+<section class="shell section">
+  <nav class="crumbs"><a href="index.html">首页</a> / 鼓机</nav>
+  <h1 class="page-title">鼓机</h1>
+  <p class="section-sub">16 步音序器，底鼓 / 军鼓 / 踩镲三轨。点格子开关，跟着鼓点练扫弦和分解。</p>
+
+  <div class="drummachine" id="drummachine">
+    <div class="dm-head">
+      <button class="btn btn-primary dm-play" id="dm-play" type="button">开始</button>
+      <label class="met-field">
+        <span>速度</span>
+        <input class="dm-bpm-slider" id="dm-bpm" type="range" min="40" max="208" value="90" step="1" aria-label="速度 BPM">
+        <output id="dm-bpm-out">90</output>
+        <span class="dim">BPM</span>
+      </label>
+      <label class="met-field">
+        <span>音量</span>
+        <input class="dm-vol-slider" id="dm-volume" type="range" min="0" max="100" value="80" step="1" aria-label="音量">
+      </label>
+      <span class="dm-step-indicator">第 <output id="dm-step">1</output> 步</span>
+    </div>
+
+    <div class="dm-grid-wrap">
+      <div class="dm-grid" id="dm-grid" role="group" aria-label="鼓点音序器"></div>
+    </div>
+
+    <div class="dm-foot">
+      <label class="met-field">
+        <span>节奏型</span>
+        <select id="dm-preset">
+          <option value="rock">基础摇滚</option>
+          <option value="pop">流行八拍</option>
+          <option value="folk">民谣分解</option>
+          <option value="fourfour">四四踩</option>
+          <option value="ballad">慢歌</option>
+          <option value="empty">清空</option>
+        </select>
+      </label>
+      <button class="chip-btn" id="dm-clear" type="button">清空后手绘</button>
+    </div>
+
+    <p class="met-hint">每小节 16 步（十六分音符），粗线是拍点。先挑一个节奏型，再按格子微调。</p>
+  </div>
+</section>
+
+<section class="shell section">
+  <h2 class="section-title">怎么用</h2>
+  <div class="two-col">
+    <aside class="callout callout-tip">
+      <div class="callout-head"><span class="callout-icon" aria-hidden="true">🥁</span>先跟住底鼓与军鼓</div>
+      <div class="callout-body">底鼓落在 1、3 拍，军鼓落在 2、4 拍。扫弦时让下扫对上底鼓，上扫对上军鼓后的空拍。</div>
+    </aside>
+    <aside class="callout callout-tip">
+      <div class="callout-head"><span class="callout-icon" aria-hidden="true">🎸</span>配合分解和弦</div>
+      <div class="callout-body">用「民谣分解」节奏型，踩镲走八分音符，正好可以对着 53231323 的右手型练。</div>
+    </aside>
+  </div>
+</section>`;
+
+  return {
+    path: 'drummachine.html',
+    html: page({
+      title: '鼓机',
+      active: 'drummachine.html',
+      body,
+      scripts: ['drummachine.js'],
+      description: '在线鼓机：16 步音序器，底鼓 / 军鼓 / 踩镲，支持自定义节奏型，适合吉他扫弦与分解练习。',
+    }),
+  };
+}
+
 /* ------------------------------------------------------------------ 404 页 */
 
 export function notFoundPage() {
@@ -674,6 +748,7 @@ export function allPages() {
     scalesPage(),
     theoryPage(),
     metronomePage(),
+    drumMachinePage(),
     notFoundPage(),
   ];
 }
