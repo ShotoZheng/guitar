@@ -2271,7 +2271,7 @@ tbody tr:last-child td {
 
 .tu-string {
   display: grid;
-  grid-template-columns: 30px 84px 1fr 22px;
+  grid-template-columns: 30px 84px 1fr 52px 22px;
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
@@ -2323,4 +2323,26 @@ tbody tr:last-child td {
 .tu-string.hit .tu-mark {
   background: var(--accent);
   border-color: var(--accent);
+}
+
+.tu-play {
+  font: inherit;
+  font-size: 0.76rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.tu-play:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.tu-play.playing {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
 }

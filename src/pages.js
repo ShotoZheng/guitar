@@ -708,6 +708,7 @@ export function tunerPage() {
       <span class="tu-no">${s.no}</span>
       <span class="tu-note">${s.note}<i>${s.sub}</i></span>
       <span class="tu-freq">${s.freq.toFixed(2)} Hz</span>
+      <button class="tu-play" type="button" aria-label="试听 ${s.label} 标准音">试听</button>
       <span class="tu-mark" aria-hidden="true"></span>
     </li>`,
   ).join('');
@@ -746,7 +747,7 @@ export function tunerPage() {
 
     <ul class="tu-strings">${strings}</ul>
 
-    <p class="met-hint">单位「音分」是百分之一半音：±5 以内就算调准。手机请关掉降噪或换外放环境，拾音更准。</p>
+    <p class="met-hint">单位「音分」是百分之一半音：±5 以内就算调准，会响一声提示。每根弦右侧的「试听」可以听标准音对照。手机请关掉降噪或换外放环境，拾音更准。</p>
   </div>
 </section>
 

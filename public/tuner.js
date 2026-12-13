@@ -27,6 +27,9 @@
 
   // 调准容差（音分）
   var IN_TUNE = 5;
+  var lastInTune = false; // 上一次是否已在调准状态，用于只在「刚变准」时响一声
+  var lastInTuneAt = 0;
+  var toneCtx = null; // 播放标准音/提示音用的独立 AudioContext
 
   /* ------------------------------------------------------------ 数学 */
 
@@ -103,6 +106,72 @@
     return { name: name, octave: octave, cents: cents, midi: nearest };
   }
 
+  /* ------------------------------------------------------------ 发声 */
+
+  function audioCtxForTone() {
+    if (!toneCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      toneCtx = new AC();
+    }
+    if (toneCtx.state === 'suspended') toneCtx.resume();
+    return toneCtx;
+  }
+
+  // 调准提示：一声短促清亮的「噔」
+  function playDing() {
+    var ac = audioCtxForTone();
+    if (!ac) return;
+    var now = ac.currentTime;
+    var osc = ac.createOscillator();
+    var gain = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1568, now); // G6，明亮不刺耳
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.32, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+
+    // 加一点二次谐波，听起来更像铃铛
+    var osc2 = ac.createOscillator();
+    var gain2 = ac.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(3136, now);
+    gain2.gain.setValueAtTime(0.0001, now);
+    gain2.gain.exponentialRampToValueAtTime(0.08, now + 0.008);
+    gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+    osc.connect(gain).connect(ac.destination);
+    osc2.connect(gain2).connect(ac.destination);
+    osc.start(now); osc.stop(now + 0.55);
+    osc2.start(now); osc2.stop(now + 0.32);
+  }
+
+  // 试听标准音：拨弦音色（多个谐波 + 缓慢衰减）
+  function playReference(freq) {
+    var ac = audioCtxForTone();
+    if (!ac) return;
+    var now = ac.currentTime;
+    var master = ac.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(0.5, now + 0.01);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+    master.connect(ac.destination);
+
+    // 基频 + 4 个谐波，模拟拨弦
+    var gains = [0.6, 0.28, 0.14, 0.08, 0.04];
+    gains.forEach(function (g, i) {
+      var osc = ac.createOscillator();
+      var gn = ac.createGain();
+      osc.type = i === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq * (i + 1), now);
+      gn.gain.setValueAtTime(g, now);
+      gn.gain.exponentialRampToValueAtTime(0.0001, now + 2.0 / (i * 0.6 + 1));
+      osc.connect(gn).connect(master);
+      osc.start(now);
+      osc.stop(now + 2.2);
+    });
+  }
+
   /* ------------------------------------------------------------ 显示 */
 
   function showPitch(freq) {
@@ -130,13 +199,20 @@
     });
     stringItems.forEach(function (li) { li.classList.toggle('hit', li === hit); });
 
-    if (Math.abs(c) <= IN_TUNE) {
+    var inTune = Math.abs(c) <= IN_TUNE;
+    if (inTune) {
       hintEl.textContent = '准了';
       hintEl.className = 'tu-hint ok';
+      var now = Date.now();
+      if (!lastInTune && now - lastInTuneAt > 1500) {
+        playDing();
+        lastInTuneAt = now;
+      }
     } else {
       hintEl.textContent = c < 0 ? '偏低，往紧调 ↑' : '偏高，往松调 ↓';
       hintEl.className = 'tu-hint';
     }
+    lastInTune = inTune;
   }
 
   function clearDisplay() {
@@ -265,11 +341,22 @@
     toggleBtn.textContent = '打开麦克风';
     toggleBtn.classList.add('btn-primary');
     statusEl.textContent = '已停止';
+    lastInTune = false;
     clearDisplay();
   }
 
   toggleBtn.addEventListener('click', function () {
     running ? stop() : start();
+  });
+
+  // 每根弦的「试听」按钮
+  root.querySelectorAll('.tu-play').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var li = btn.closest('.tu-string');
+      playReference(Number(li.dataset.freq));
+      btn.classList.add('playing');
+      setTimeout(function () { btn.classList.remove('playing'); }, 600);
+    });
   });
 
   document.addEventListener('visibilitychange', function () {
