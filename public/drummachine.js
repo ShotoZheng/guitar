@@ -71,8 +71,24 @@
   var bpm = Number(bpmSlider.value);
   var volume = Number(volSlider.value) / 100;
   var queue = [];
+  var busNode = null;
+  var analyser = null;
+  var freqData = null;
 
   /* ------------------------------------------------------------ 音频 */
+
+  // 所有音色先汇到一条总线，再经过 analyser，最后输出
+  function bus() {
+    if (!busNode) {
+      busNode = ctx.createGain();
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.72;
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+      busNode.connect(analyser).connect(ctx.destination);
+    }
+    return busNode;
+  }
 
   // 底鼓：正弦波，频率从高快速下扫 + 衰减
   function kick(time) {
@@ -84,7 +100,7 @@
     gain.gain.setValueAtTime(0.0001, time);
     gain.gain.exponentialRampToValueAtTime(0.9 * volume, time + 0.005);
     gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.32);
-    osc.connect(gain).connect(ctx.destination);
+    osc.connect(gain).connect(bus());
     osc.start(time);
     osc.stop(time + 0.35);
   }
@@ -101,7 +117,7 @@
     var ng = ctx.createGain();
     ng.gain.setValueAtTime(0.6 * volume, time);
     ng.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-    noise.connect(hp).connect(ng).connect(ctx.destination);
+    noise.connect(hp).connect(ng).connect(bus());
     noise.start(time);
     noise.stop(time + dur);
 
@@ -112,7 +128,7 @@
     osc.frequency.exponentialRampToValueAtTime(120, time + dur);
     og.gain.setValueAtTime(0.4 * volume, time);
     og.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-    osc.connect(og).connect(ctx.destination);
+    osc.connect(og).connect(bus());
     osc.start(time);
     osc.stop(time + dur);
   }
@@ -128,7 +144,7 @@
     var g = ctx.createGain();
     g.gain.setValueAtTime(0.3 * volume, time);
     g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-    noise.connect(hp).connect(g).connect(ctx.destination);
+    noise.connect(hp).connect(g).connect(bus());
     noise.start(time);
     noise.stop(time + dur);
   }
@@ -161,12 +177,57 @@
     }
   }
 
+  var BARS = 32;
+  var barHeights = new Array(BARS).fill(0);
+  var meterBars = [];
+
+  function buildMeter() {
+    var box = document.getElementById('dm-meter');
+    if (!box) return;
+    box.innerHTML = '';
+    meterBars = [];
+    for (var i = 0; i < BARS; i++) {
+      var b = document.createElement('span');
+      b.className = 'dm-bar';
+      box.appendChild(b);
+      meterBars.push(b);
+    }
+  }
+
   function draw() {
     if (!running) return;
     while (queue.length && queue[0].time <= ctx.currentTime) {
       highlight(queue.shift().step);
     }
+    if (analyser) drawMeter();
     requestAnimationFrame(draw);
+  }
+
+  function drawMeter() {
+    analyser.getByteFrequencyData(freqData);
+    var n = freqData.length;
+    for (var i = 0; i < BARS; i++) {
+      // 对数分组，低频给多一点分辨率（鼓的低频能量最集中）
+      var lo = Math.floor(Math.pow(i / BARS, 1.7) * n);
+      var hi = Math.max(lo + 1, Math.floor(Math.pow((i + 1) / BARS, 1.7) * n));
+      var sum = 0;
+      for (var k = lo; k < hi; k++) sum += freqData[k];
+      var v = sum / (hi - lo) / 255;
+
+      // 上升快、回落慢，看起来更「起伏」
+      barHeights[i] = v > barHeights[i] ? v : barHeights[i] * 0.86;
+      var h = Math.max(2, barHeights[i] * 100);
+      meterBars[i].style.height = h + '%';
+      meterBars[i].style.opacity = String(0.35 + barHeights[i] * 0.65);
+    }
+  }
+
+  function resetMeter() {
+    for (var i = 0; i < meterBars.length; i++) {
+      barHeights[i] = 0;
+      meterBars[i].style.height = '2px';
+      meterBars[i].style.opacity = '0.35';
+    }
   }
 
   function highlight(s) {
@@ -253,6 +314,7 @@
     queue = [];
     var cells = grid.querySelectorAll('.dm-cell.playing');
     for (var i = 0; i < cells.length; i++) cells[i].classList.remove('playing');
+    resetMeter();
     playBtn.textContent = '开始';
     playBtn.classList.add('btn-primary');
   }
@@ -297,4 +359,7 @@
 
   loadPattern('rock');
   paintBpm();
+  buildMeter();
+  resetMeter();
+
 })();

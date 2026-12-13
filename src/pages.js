@@ -676,6 +676,8 @@ export function drumMachinePage() {
       <span class="dm-step-indicator">第 <output id="dm-step">1</output> 步</span>
     </div>
 
+    <div class="dm-meter" id="dm-meter" aria-hidden="true"></div>
+
     <div class="dm-grid-wrap">
       <div class="dm-grid" id="dm-grid" role="group" aria-label="鼓点音序器"></div>
     </div>
