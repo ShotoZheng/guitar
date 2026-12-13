@@ -1595,17 +1595,24 @@ tbody tr:last-child td {
 }
 
 .met-beat {
-  width: 16px;
-  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 2px solid var(--line-2);
-  transition: transform 0.08s ease, background-color 0.08s ease;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  transition: transform 0.08s ease, background-color 0.08s ease, color 0.08s ease;
 }
 
 .met-beat.on {
   background: var(--accent);
   border-color: var(--accent);
-  transform: scale(1.35);
+  color: var(--surface);
+  transform: scale(1.2);
 }
 
 .met-beat.accent {
@@ -1990,4 +1997,103 @@ tbody tr:last-child td {
   background: linear-gradient(to top, var(--accent), var(--accent-ink));
   opacity: 0.35;
   transition: opacity 0.05s linear;
+}
+
+/* -------------------------------------------------- 节拍器：节奏型与人声 */
+
+.met-pattern-row {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.met-pattern-chart {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.met-pat-beat {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.met-pat-beat em {
+  font-style: normal;
+  font-size: 0.7rem;
+  color: var(--ink-3);
+  margin-right: 4px;
+  font-family: var(--mono);
+}
+
+.met-pat-beat i {
+  width: 9px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--line);
+  display: block;
+}
+
+.met-pat-beat i.on {
+  background: var(--accent);
+}
+
+.met-bpm-input {
+  width: 3.6em;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 3.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--ink);
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.met-bpm-input::-webkit-outer-spin-button,
+.met-bpm-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.met-bpm-input:hover,
+.met-bpm-input:focus {
+  border-color: var(--line-2);
+  background: var(--surface-2);
+  outline: none;
+}
+
+.rhythm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 14px;
+}
+
+.rhythm-figure {
+  padding: 16px 14px 12px;
+}
+
+.rhythm-figure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  justify-content: center;
+}
+
+.rhythm-svg {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.rhythm-beat {
+  font: 500 12px var(--mono);
+  fill: var(--ink-3);
 }

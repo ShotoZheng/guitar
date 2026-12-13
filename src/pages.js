@@ -1,5 +1,5 @@
 import { page, SITE } from './lib/layout.js';
-import { esc, fretboardDiagram } from './lib/diagram.js';
+import { esc, fretboardDiagram, rhythmSample } from './lib/diagram.js';
 import { renderBlocks, chordCard } from './lib/render.js';
 import { LESSONS, EPISODES, LESSON_EPISODES, lessonSlug } from './content/lessons.js';
 import { CHORDS } from './content/chords.js';
@@ -570,6 +570,17 @@ export function theoryPage() {
 
 /* ----------------------------------------------------------------- 节拍器 */
 
+const RHYTHMS = [
+  { name: '四分音符', beats: ['1000', '1000', '1000', '1000'], tip: '一拍一下，最基础的走拍' },
+  { name: '八分音符', beats: ['1010', '1010', '1010', '1010'], tip: '一拍两下，上下扫弦的节奏' },
+  { name: '十六分音符', beats: ['1111', '1111', '1111', '1111'], tip: '一拍四下，速度快一倍' },
+  { name: '前八后十六', beats: ['1011', '1011', '1011', '1011'], tip: '前半拍一个音、后半拍两个音' },
+  { name: '前十六后八', beats: ['1101', '1101', '1101', '1101'], tip: '前半拍两个音、后半拍一个音' },
+  { name: '切分', beats: ['0110', '0110', '0110', '0110'], tip: '重音挪到弱拍，节奏有「抢」的感觉' },
+  { name: '摇摆（长短）', beats: ['1001', '1001', '1001', '1001'], tip: '前一音长、后一音短，摇摆风常用' },
+  { name: '进行曲', beats: ['1011', '1010', '1011', '1010'], tip: '长短交替，走步子的感觉' },
+];
+
 export function metronomePage() {
   const body = `
 <section class="shell section">
@@ -581,7 +592,7 @@ export function metronomePage() {
     <div class="met-display">
       <div class="met-bpm">
         <button class="met-step" type="button" data-bpm-delta="-5" aria-label="减慢 5">−</button>
-        <div class="met-bpm-value"><output id="met-bpm-out">80</output><span>BPM</span></div>
+        <div class="met-bpm-value"><input class="met-bpm-input" id="met-bpm-out" type="number" min="40" max="208" value="80" aria-label="速度 BPM" inputmode="numeric"><span>BPM</span></div>
         <button class="met-step" type="button" data-bpm-delta="5" aria-label="加快 5">+</button>
       </div>
       <input class="met-slider" id="met-bpm" type="range" min="40" max="208" value="80" step="1" aria-label="速度 BPM">
@@ -600,17 +611,34 @@ export function metronomePage() {
         </select>
       </label>
       <label class="met-field">
-        <span>细分</span>
-        <select id="met-subdiv">
-          <option value="1">四分音符</option>
-          <option value="2">八分音符</option>
-          <option value="4">十六分音符</option>
+        <span>节奏型</span>
+        <select id="met-pattern">
+          <option value="quarter">四分音符</option>
+          <option value="eighth">八分音符</option>
+          <option value="sixteenth">十六分音符</option>
+          <option value="e16">前八后十六</option>
+          <option value="e16alt">前十六后八</option>
+          <option value="sync">切分</option>
+          <option value="shuffle">三连音摇摆</option>
+          <option value="march">进行曲</option>
+        </select>
+      </label>
+      <label class="met-field">
+        <span>人声</span>
+        <select id="met-voice-mode">
+          <option value="off">关</option>
+          <option value="count">数拍（1 2 3 4）</option>
+          <option value="sub">全念（含「哒」）</option>
         </select>
       </label>
       <label class="met-field met-field-check">
         <input type="checkbox" id="met-accent" checked>
         <span>第一拍重音</span>
       </label>
+    </div>
+
+    <div class="met-pattern-row">
+      <div class="met-pattern-chart" id="met-pattern-chart" aria-hidden="true"></div>
     </div>
 
     <div class="met-presets">
@@ -634,8 +662,19 @@ export function metronomePage() {
     </aside>
     <aside class="callout callout-tip">
       <div class="callout-head"><span class="callout-icon" aria-hidden="true">💡</span>节奏型</div>
-      <div class="callout-body">分解和弦用「细分：八分音符」听半拍位置；3/4 拍练圆舞曲型，重音务必落在第一拍。</div>
+      <div class="callout-body">分解和弦用「节奏型：八分音符」听半拍位置；3/4 拍练圆舞曲型，重音务必落在第一拍。</div>
     </aside>
+  </div>
+</section>
+
+<section class="shell section">
+  <h2 class="section-title">节奏型图例</h2>
+  <p class="section-sub">每张谱是 4/4 拍一小节。<b>前八后十六</b>是第一拍前半个八分、后两个十六分；<b>前十六后八</b>反过来。横线数量代表时值：无横线=四分音符，一条=八分，两条=十六分。</p>
+  <div class="rhythm-grid">
+    ${RHYTHMS.map((r) => `<figure class="figure figure-wide rhythm-figure">
+  ${rhythmSample({ name: r.name, beats: r.beats, caption: r.tip })}
+  <figcaption><b>${esc(r.name)}</b><span class="dim">${esc(r.tip)}</span></figcaption>
+</figure>`).join('')}
   </div>
 </section>`;
 

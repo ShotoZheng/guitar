@@ -65,6 +65,8 @@
 
 - 都是纯前端 JS，放在 `public/*.js`，由 `pages.js` 里 `scripts: ['xxx.js']` 挂载
 - 音频统一用 **Web Audio + 预调度（lookahead）**：`setInterval` 每 25ms 轮询，提前 100ms 排程，避免抖动
+- 节拍器 `public/metronome.js`：特点是 `PATTERNS` 用「每拍 4 个十六分位置」的 4 位字符串描述节奏型（如 `1011` = 前八后十六），调度时逐位置判定是否打点；人声用 `speechSynthesis` 念中文数字
+- 节奏型谱例 `rhythmSample()`：把同样的 4 位字符串按「音符占几个位置」推出减时线数（4→无、2→一条、1→两条），横线只在本拍内相连
 - 鼓机 `public/drummachine.js`：16 步 × 3 轨，`PATTERNS` 里用 16 位字符串定义节奏型；音色全是合成（正弦下扫=底鼓、噪声+三角=军鼓、高通噪声=踩镲）
 - 新增音色就在 `VOICES` 加一项 + 写对应的合成函数 + 加进 `PLAY`
 - 验证方法：headless 里真实 AudioContext 在虚拟时间下几乎不推进，测调度逻辑要给 `window.AudioContext` 打桩成可推进的假时钟

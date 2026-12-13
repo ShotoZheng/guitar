@@ -1188,6 +1188,101 @@ export function slideNotationSample(spec) {
   return `<svg class="notation-svg" viewBox="0 0 ${W} ${H}" style="max-width:340px" role="img" aria-label="${spec.label ? esc(spec.label) + '：' : ''}简谱滑音记号 ${from} 滑到 ${to}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
 }
 
+/* ------------------------------------------------------------- 节奏型谱例 */
+
+/**
+ * 一拍内的节奏型简谱写法规格：
+ *   pattern 为 4 个字符，每个字符是该十六分位置的长度（'4'=十六分，'8'=八分，'-'=延音占位）
+ *   例如「前八后十六」= 8 4 4，写成 `1` 带一条横线 + 两个十六分音符带两条横线
+ * @param {{name: string, beats: string[], caption?: string, label?: string}} spec
+ */
+export function rhythmSample(spec) {
+  const beats = spec.beats ?? ['1000'];
+  const W = 420;
+  const labelH = spec.label ? 30 : 0;
+  const baseline = labelH + 26 + 42;
+  const H = baseline + 44;
+  const left = 44;
+  const beatW = (W - left * 2) / beats.length;
+
+  const parts = [];
+
+  if (spec.label) {
+    parts.push(
+      `<text x="${W / 2}" y="22" text-anchor="middle" class="nt-label">${esc(spec.label)}</text>`,
+    );
+  }
+
+  beats.forEach((bp, bi) => {
+    const bx = left + bi * beatW;
+    const slots = bp.split('');
+
+    // 小节线（最后一拍后画细线）
+    parts.push(
+      `<line x1="${bx}" y1="${baseline - 46}" x2="${bx}" y2="${baseline + 16}" stroke="${STROKE}" stroke-width="1.2" opacity="0.5"/>`,
+    );
+
+    // 按「时值」推断横线：一个音符若独占 1 个十六分位置 → 两条横线；
+    // 若占 2 个位置（后一个位置为 0）→ 一条横线；占 4 个 → 无横线
+    const marks = [];
+    for (let i = 0; i < slots.length; i++) {
+      if (slots[i] !== '1') continue;
+      let len = 1;
+      while (i + len < slots.length && slots[i + len] === '0') len++;
+      // 但如果下一位置也是 1，说明它是十六分音符
+      marks.push({ i, len });
+    }
+
+    // 每个音符的横线数
+    const linesFor = (len) => (len >= 4 ? 0 : len === 2 ? 1 : 2);
+
+    // 拍内图形
+    const unit = beatW / 4;
+    const beatsWithBeam = [];
+
+    marks.forEach((m, mi) => {
+      const x = bx + (m.i + 0.5) * unit;
+      const nLines = linesFor(m.len);
+      parts.push(
+        `<text x="${x}" y="${baseline}" text-anchor="middle" class="jp-note">1</text>`,
+      );
+      if (nLines > 0) {
+        beatsWithBeam.push({ x, nLines, mi });
+      }
+    });
+
+    // 减时线：本拍内相邻且横线数相同的音符连成一条，不跨拍
+    let k = 0;
+    while (k < beatsWithBeam.length) {
+      let j = k;
+      const n = beatsWithBeam[k].nLines;
+      while (j + 1 < beatsWithBeam.length && beatsWithBeam[j + 1].nLines === n) j++;
+      const x1 = beatsWithBeam[k].x - 14;
+      const x2 = beatsWithBeam[j].x + 14;
+      for (let l = 0; l < n; l++) {
+        const y = baseline + 8 + l * 6;
+        parts.push(
+          `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`,
+        );
+      }
+      k = j + 1;
+    }
+
+    // 拍号标注
+    parts.push(
+      `<text x="${bx + beatW / 2}" y="${baseline + 38}" text-anchor="middle" class="rhythm-beat">${bi + 1}</text>`,
+    );
+  });
+
+  // 末尾小节线
+  const endX = left + beats.length * beatW;
+  parts.push(
+    `<line x1="${endX}" y1="${baseline - 46}" x2="${endX}" y2="${baseline + 16}" stroke="${INK}" stroke-width="2.4"/>`,
+  );
+
+  return `<svg class="notation-svg rhythm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(spec.name ?? '节奏型')}：${esc(spec.caption ?? '')}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
+}
+
 /* --------------------------------------------------------------- 工具函数 */
 
 export function esc(s) {
