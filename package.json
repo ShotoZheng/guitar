@@ -1,0 +1,16 @@
+{
+  "name": "guitar-notes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "吉他入门笔记静态站点：十五节课内容、和弦图、音阶指板图与节拍器",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "serve": "node build.mjs --serve",
+    "preview": "node build.mjs --serve"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
